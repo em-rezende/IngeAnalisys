@@ -85,6 +85,16 @@ mexe no índice e no `HEAD`, não nos arquivos.
 
 ## 3. Publicar a ficha no catálogo (`ingetrazo-extensions`)
 
+**Feito em 2026-12-29:** PR
+[#713](https://github.com/ingelibre/ingetrazo-extensions/pull/713) — branch
+`ingeanalisys-1.9.2` do fork `em-rezende/ingetrazo-extensions-igz-sunpath`,
+com `extensions/ingeanalisys.toml` e `screenshots/ingeanalisys.jpg`. A
+verificação automática passou; falta a leitura/aprovação de um mantenedor (a
+partir daí o robô publica as próximas versões sozinho, por causa do
+`author_url = em-rezende`).
+
+Numa versão futura, o caminho é o mesmo:
+
 1. Em <https://github.com/ingelibre/ingetrazo-extensions>:
    **Add file ▸ Create new file** em `extensions/` com o nome
    `ingeanalisys.toml` e cole o conteúdo de `catalog/ingeanalisys.toml`
@@ -94,7 +104,7 @@ mexe no índice e no `HEAD`, não nos arquivos.
    (gerado por `python scripts/make_screenshot.py`, abaixo de 600 KB).
 3. **Propose changes ▸ Create pull request**.
 4. Se a PR só mexer nesta ficha e na captura, e vier da conta que está em
-   `author_url` (`em-rezende`), o robô do catálogo publica sozinha quando a
+   `author_url` (`em-rezende`), o robô do catálogo publica sozinho quando a
    verificação passa limpa; se não, um mantenedor aprova.
 
 Observação: o catálogo oficial já tem a ficha `analisis_sitio`, de
