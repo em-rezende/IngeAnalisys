@@ -7,14 +7,22 @@ when they do not.
 
 ## Credits
 
-The extension `analisis_sitio` — its idea, its method and its first
-implementation — is the work of **jufegofoto-cell**
-(<https://github.com/jufegofoto-cell/IngeAnalisys>), who brought the
-*Análisis de Sitio 3D* web app into IngeTrazo. Everything below in this file
-is a modification made in a fork, and it is credited as such in `CREDITS.md`,
-in the docstring of `IngeAnalisys/__init__.py`, in the header of every module
-of the package and in the catalog entry (`author = "jufegofoto-cell"`). The
-original author was informed of these changes before publication:
+The original `analisis_sitio` plugin — its idea, its method and its first
+implementation — **is not the work of jufegofoto-cell**: in
+[issue #2](https://github.com/jufegofoto-cell/IngeAnalisys/issues/2) that
+account stated that the base work "was created by someone else" and that its
+own contribution was only the internationalisation (pt-BR, es, en, fr) of a
+plugin that already existed in Spanish/Portuguese. No public record of the
+original author's name was found, so the credit is written as «original author
+of the `analisis_sitio` plugin (IngeTrazo)» until it is confirmed — see
+[`CREDITS.md`](CREDITS.md).
+
+Everything below in this file is a modification made in a fork by Ezequiel M.
+Rezende (<https://github.com/em-rezende>), and it is credited as such in
+`CREDITS.md`, in the docstring of `IngeAnalisys/__init__.py`, in the header of
+every module of the package and in the catalog entry (whose `author` and
+`author_url` name the account that publishes this fork). The original author
+was informed of these changes before publication:
 <https://github.com/jufegofoto-cell/IngeAnalisys/issues/2>.
 
 ## 1.9.0 — first release as a catalog extension
@@ -68,6 +76,18 @@ export (`export=True`) still draws both, so an exported image carries them.
 the name of the folder the extension is installed in, and the names they used
 to have (`.vista` / `.clima` / `.contexto`) are still read. The `ext_data()`
 fallback did not come back with the panels.
+
+Documentation of this release: the three README (`README.md`,
+`README_ptBR.md`, `README_es.md`), the `Manual.md`, `CREDITS.md` and the
+docstring of `IngeAnalisys/__init__.py` were brought in line with the code
+(one toolbar, `icons/` without `_light` variants, the data keys under
+`app.key`, the floating panels as they are drawn now) and with the credit
+chain stated in issue #2: the original `analisis_sitio` plugin has **no
+identified author** yet, jufegofoto-cell is credited for the internationalisation
+and this fork for the rest. The package ZIP was rebuilt and the catalog entry
+(`catalog/ingeanalisys.toml`) carries its new SHA-256; the entry's `author`
+and `author_url` now name the account that publishes the fork
+(`em-rezende`), with the credit chain in `[description]`.
 
 ## 1.9.1 — the modules of the build that runs, again
 

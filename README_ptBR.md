@@ -8,33 +8,54 @@ anotações e exportação PNG — tudo no próprio modelo.
 um plugin de SketchUp: não modifica o núcleo, tudo entra por `setup(app)`
 (API de extensões 2).
 
-![Site Analysis — dock, primary toolbar, secondary toolbar](screenshots/IngeAnalisys.png)
+![Análise de Sítio — aba lateral e barra unificada](screenshots/IngeAnalisys.png)
 
 ## Autoria e créditos
 
-A extensão é **obra de jufegofoto-cell**
-([github.com/jufegofoto-cell/IngeAnalisys](https://github.com/jufegofoto-cell/IngeAnalisys)),
-que transformou o app web *Análisis de Sitio 3D* em extensão do IngeTrazo.
-**Este repositório é um fork** com as modificações listadas abaixo e não
-reivindica o trabalho original: o projeto, o método e o crédito são dele.
-Detalhes de cada mudança e o aviso de licença: [`CREDITS.md`](CREDITS.md).
+**Este repositório é um fork, e o crédito do trabalho não é do fork.** A
+cadeia é:
 
-O que este fork (1.9.0) acrescenta:
+| Camada | Autor |
+|---|---|
+| O plugin `analisis_sitio` original para o IngeTrazo — o método e a primeira implementação: clima EPW, diagrama solar 3D e sombras reais, ventos, contexto do OpenStreetMap, massas e lotes com áreas e índices, mapas de radiação e de horas de sombra, anotações e exportação PNG | **ainda não identificado** — veja abaixo |
+| O app web *Análisis de Sitio 3D* de onde o plugin vem | seus autores (igualmente não identificados) |
+| Internacionalização do plugin original — pt-BR, es, en, fr — e o repositório de onde este fork foi tirado: [github.com/jufegofoto-cell/IngeAnalisys](https://github.com/jufegofoto-cell/IngeAnalisys) (a conta que também registrou o plugin no catálogo de extensões do IngeTrazo) | **jufegofoto-cell** |
+| Este fork, **1.9.2** — as modificações listadas abaixo | Ezequiel M. Rezende, [@em-rezende](https://github.com/em-rezende) |
+
+**Quem escreveu o plugin original.** Em 2026-11, na
+[issue #2](https://github.com/jufegofoto-cell/IngeAnalisys/issues/2) daquele
+repositório, jufegofoto-cell declarou que o trabalho de base — o clima EPW, o
+diagrama solar, os mapas de radiação, as massas e os lotes — *"foi criado por
+outra pessoa"*, que o plugin já existia em espanhol/português e que a sua
+contribuição foi apenas a internacionalização (pt-BR, es, en, fr). Não foi
+encontrado registro público do nome desse autor: a ficha
+`extensions/analisis_sitio.toml` do
+[ingetrazo-extensions](https://github.com/ingelibre/ingetrazo-extensions) traz
+`author = "Jufego"`. Até que se confirme, o crédito fica como **«autor
+original do plugin `analisis_sitio` (IngeTrazo)»** — se foi você quem o
+escreveu, ou se souber quem foi, abra uma issue e o crédito será corrigido
+aqui e no [`CREDITS.md`](CREDITS.md).
+
+O que este fork (**1.9.2**) acrescenta:
 
 - nove catálogos de idioma — pt-BR, es, en, de, it, fr, zh-CN, ru, ja
   (`IngeAnalisys/i18n/`);
 - o código organizado em pastas — `tools/`, `i18n/`, `icons/`, um pacote com
   `__init__.py` e `setup(app)`;
 - uma barra de ferramentas unificada com 19 botões e ícones SVG que seguem o
-  tema claro/escuro (`tools/toolbar.py`);
+  tema (`tools/toolbar.py`);
 - painéis flutuantes arrastáveis: informação e convenções, e a escala de cores
   dos mapas de radiação e de sombra;
-- correções de atalhos de teclado e de carregamento de diálogos. Testado e
-  funcionando.
+- correções de atalhos de teclado e de carregamento de diálogos, e o
+  empacotamento para o catálogo de extensões (`catalog/`, `dist/`, `scripts/`);
+- a **1.9.1** devolveu cinco módulos à build que roda, e a **1.9.2** trouxe de
+  volta os dois painéis arrastáveis — veja o [`CHANGELOG.md`](CHANGELOG.md).
 
-Mantido por Ezequiel M. Rezende ([@em-rezende](https://github.com/em-rezende)).
-Projetos salvos na versão original abrem igual: as chaves dela
-(`analisis_sitio`, `group.ext["analisis_sitio"]`) continuam sendo lidas.
+Detalhes de cada mudança e o aviso de licença: [`CREDITS.md`](CREDITS.md).
+Projetos salvos com o mesmo nome de instalação abrem igual: os nomes antigos
+de valor (`.vista` / `.clima` / `.contexto`) e os nomes de camada em
+espanhol/português continuam sendo lidos (veja
+[Dados no documento](#dados-no-documento)).
 
 ## Instalação
 
@@ -60,24 +81,33 @@ Requisitos: IngeTrazo ≥ 0.6.1 (API de extensões 2). Sem dependências extras
 (PySide6 + NumPy, já incluídos).
 
 As duas formas instalam o mesmo código: o plugin é uma pasta com
-`setup(app)` e nenhuma subclasse de `Tool`, então nada é acrescentado às
-ferramentas de desenho — instalar sob um ou outro nome de pasta funciona, e
-um projeto salvo com um abre com o outro (as chaves de dados das duas são
-lidas; `IngeAnalisys/tools/data.py`).
+`setup(app)` e nenhuma subclasse de `Tool` em nível de módulo (a ferramenta
+de um clique é criada dentro de uma função, `tools/pick_tool.py`), então nada
+é acrescentado às ferramentas de desenho e nenhuma entrada extra aparece no
+menu de Extensões.
+
+Os dados no documento, porém, são guardados sob o nome da pasta em que a
+extensão está instalada (`app.key`): um projeto salvo com
+`plugins/IngeAnalisys/` é lido por essa instalação, e um salvo com
+`plugins/ingeanalisys/` (a do catálogo) por essa outra. O que é lido de
+qualquer forma são os nomes antigos de valor (`.vista` / `.clima` /
+`.contexto`) e os nomes de camada em espanhol/português (`Masas`, `Lotes`,
+`Contexto OSM`, `Radiación solar`) — `tools/data.py` (`_LEGACY_KEYS`) e
+`tools/i18n.migrate_layers()`.
 
 ## Publicar no catálogo de extensões
 
 `catalog/ingeanalisys.toml` é a ficha para o repositório
 [`ingetrazo-extensions`](https://github.com/ingelibre/ingetrazo-extensions):
 nome, resumo e licença em espanhol/inglês/português, o endereço de download
-(`…/v1.9.0/dist/IngeAnalisys.zip`) e o SHA-256 desse arquivo exato.
+(`…/v1.9.2/dist/IngeAnalisys.zip`) e o SHA-256 desse arquivo exato.
 
 1. `python scripts/build_zip.py --update-catalog` — gera
    `dist/IngeAnalisys.zip` (uma pasta, com `__init__.py` dentro) e grava a
    versão e o hash na ficha.
 2. `python scripts/check_plugin.py` — importa o pacote como o IngeTrazo faz
    e confere a ficha, o ZIP e a imagem contra as regras daquele repositório.
-3. Commit, tag (`v1.9.0`) e push. A tag faz parte do endereço de download: o
+3. Commit, tag (`v1.9.2`) e push. A tag faz parte do endereço de download: o
    que o revisor leu não pode mudar depois.
 4. No `ingetrazo-extensions`, crie `extensions/ingeanalisys.toml` com o
    conteúdo de `catalog/ingeanalisys.toml` e envie
@@ -86,15 +116,18 @@ nome, resumo e licença em espanhol/inglês/português, o endereço de download
    request.
 
 Uma versão nova é uma tag nova, um ZIP novo e uma ficha com `version`,
-`download` e `sha256` atualizados — nada além disso.
+`download` e `sha256` atualizados — nada além disso. Roteiro pronto (com os
+comandos e o caminho pelo navegador): [`SUBIR_GITHUB.md`](SUBIR_GITHUB.md).
 
 ## Idiomas
 
 A extensão vem com **inglês** (chaves embutidas), **português (Brasil)**,
 **espanhol**, **alemão**, **italiano**, **francês**, **chinês simplificado**,
 **russo** e **japonês** em `IngeAnalisys/i18n/` (`pt-BR.json`, `es.json`,
-`de.json`, `it.json`, `fr.json`, `zh-CN.json`, `ru.json`, `ja.json`). O
-idioma é resolvido nesta ordem:
+`de.json`, `it.json`, `fr.json`, `zh-CN.json`, `ru.json`, `ja.json`). As
+chaves são as próprias strings em inglês, então `en.json` é um objeto vazio
+(`{}`) e o inglês funciona sempre, com ou sem catálogo. O idioma é resolvido
+nesta ordem:
 
 1. `i18n.set_language(<explícito>)` — maior prioridade.
 2. `core.i18n.current_language()` do IngeTrazo (ou
@@ -110,6 +143,11 @@ idioma é resolvido nesta ordem:
    - `ru*` → `ru`
    - `ja*` → `ja`
    - qualquer outro → `en`
+
+   Variantes regionais são normalizadas para esses códigos (por exemplo
+   `pt-PT` → `pt-BR`, `es-AR` / `es-MX` → `es`, `de-AT` / `de-CH` → `de`,
+   `zh-TW` / `zh-HK` → `zh-CN`); a tabela de apelidos é `_ALIASES`, em
+   `tools/i18n.py`.
 
 Chaves ausentes caem de volta para a string em inglês, então uma tradução
 parcial nunca quebra a interface. Para trocar o idioma em tempo de execução:
@@ -144,6 +182,9 @@ número no título corresponde à ordem da aba.
   cópia compacta e arredondada no `.igz` (`≈ 400 kB`). O EPW original não é
   necessário para reabrir o documento. O diálogo de arquivo abre na pasta
   **Downloads** do usuário.
+- **Dica** — enquanto não há EPW, o painel diz onde obter arquivos gratuitos
+  (`climate.onebuilding.org`, `energyplus.net/weather`) e que o EPW fica
+  guardado dentro do `.igz`.
 - **Usar a localização do EPW para o sítio** — quando marcado, as
   coordenadas e o fuso do EPW passam a ser a localização do projeto
   (`scene.georef` do IngeTrazo).
@@ -260,7 +301,8 @@ move este painel. Uma única verdade.
 - **Carregar edificações 3D** — roda o download Overpass em uma thread de
   fundo; a thread principal só toca o documento quando a resposta chega.
 - **Mostrar edificações** — oculta/mostra o grupo de contexto (camada
-  bloqueada `Contexto OSM`).
+  bloqueada `OSM Context`; a camada guarda o nome canônico em inglês no
+  documento e é exibida traduzida).
 - **Cor** e **Opacidade** — restilizam o grupo sem reconstruí-lo.
 - **Escala de altura** — multiplica a altura de todas as edificações (`×`).
   Aplica em **Aplicar**.
@@ -273,9 +315,10 @@ move este painel. Uma única verdade.
 ### 8 · ⬛ Massas e lotes
 
 Uma **massa** é um grupo normal do modelo que lembra sua planta, altura,
-cota base e tipo em `group.ext["analisis_sitio"]`. Move-se, gira, pinta,
-exporta para OBJ/SKP/IFC como qualquer outro grupo, e **projeta sombra**.
-Um **lote** é o mesmo sem altura (planta plana com área).
+cota base e tipo em `group.ext[<chave>]`, onde `<chave>` é o nome da pasta em
+que a extensão está instalada (`app.key`). Move-se, gira, pinta, exporta para
+OBJ/SKP/IFC como qualquer outro grupo, e **projeta sombra**. Um **lote** é o
+mesmo sem altura (planta plana com área).
 
 - **⬛ Massa da seleção** / **▬ Lote da seleção** — convertem a(s) face(s)
   horizontal(is) selecionada(s) em massas/lotes. A face se torna a base e é
@@ -328,8 +371,12 @@ Um **lote** é o mesmo sem altura (planta plana com área).
 ### 11 · ☀ Radiação solar e sombras
 
 Os dois cálculos rodam sobre o próprio modelo e deixam um grupo colorido na
-vista, na camada `Radiação Solar`. **Só um mapa é mostrado por vez** — o
-seletor **Resultado na vista** da seção 11 alterna entre eles.
+vista, na camada `Solar Radiation` (nome canônico no documento; o rótulo é
+exibido traduzido, «Radiação Solar» em pt-BR). **Só um mapa é mostrado por
+vez** — o seletor **Resultado na vista** da seção 11 alterna entre eles: ele
+lista «Nenhum» mais os mapas que já existem («Mapa de radiação solar»,
+«Estudo de sombras (horas de sombra)»), e **Remover o resultado exibido**
+apaga o grupo do mapa em um passo de desfazer.
 
 **Entradas comuns (ambos os estudos)**:
 
@@ -368,7 +415,7 @@ seletor **Resultado na vista** da seção 11 alterna entre eles.
 - **Cores**: Cinzas (branco = sol, preto = sombra), **Ecotect por horas**
   (uma classe por hora, amarelo = sol → azul-marinho = sombra), Térmica.
 
-Os dois mapas são **grupos bloqueados na camada `Radiação Solar`**: são
+Os dois mapas são **grupos bloqueados na camada `Solar Radiation`**: são
 salvos no `.igz`, removidos em um passo de desfazer, e nunca interferem na
 seleção.
 
@@ -376,44 +423,72 @@ seleção.
 
 - **Resolução** — FHD / 2K / 4K / 5K.
 - **Exportar imagem (PNG)…** — salva a vista atual com toda a análise por
-  cima, incluindo o painel de informação flutuante e a escala de
-  radiação/sombras quando visíveis. O diálogo abre na pasta **Documentos**
-  do usuário, com nome sugerido `<nome_do_sítio>_analysis.png` (ou
-  `site_analysis.png` se o sítio não tiver nome).
-- **Título do painel** e **Posição** (SD / SE / ID / IE) — do painel de
-  informação flutuante.
+  cima, incluindo o painel de informação e a escala de radiação/sombras
+  quando ligados (veja [Painéis flutuantes](#painéis-flutuantes)). O diálogo
+  abre na pasta **Documentos** do usuário, com nome sugerido
+  `<nome_do_sítio>_analysis.png`, em que cada caractere que não seja letra ou
+  dígito vira `_` (`tools/panel.py`, `_stem()`), ou `site_analysis.png`
+  quando o sítio não tem nome.
+- **Título do painel** e **Posição** (SD / SE / ID / IE) — o título do painel
+  de informação e o canto que ele ocupa **na imagem exportada**; na tela os
+  dois painéis são arrastados com o mouse (próxima seção).
 - **Mostrar painel flutuante de informação e convenções** — alterna o
   painel. Ele vem **oculto ao iniciar**: é um ajuste de sessão, não do
   documento (um `.igz` não o religa ao abrir).
 
 ## Painéis flutuantes
 
-A extensão desenha dois painéis flutuantes arrastáveis sobre a vista 3D:
+A extensão mostra duas **caixas arrastáveis** sobre a vista 3D (`FloatingBox`
+em `tools/drawing.py` — um widget transparente com o seu próprio
+`paintEvent`; o desenho em si é `Overlay._notes()` e `Overlay._rad_legend()`,
+que agora recebem o retângulo do widget em vez de toda a viewport):
 
-- **Análise de Sítio** — o painel de informações e convenções (ativado na
-  seção 12). Mostra o sítio, data, hora, sol, clima na hora atual, uma
-  legenda viva do que está visível e a média climática do período de
-  análise.
+- **Análise de Sítio** — o painel de informações e convenções, ligado pela
+  caixa **Mostrar painel flutuante de informação e convenções** da seção 12
+  (ou `Shift+I`). Mostra o sítio, a data, a hora, o sol, o clima na hora
+  atual, uma legenda viva de tudo o que está visível e a média climática do
+  período de análise. Vem **oculto ao iniciar**: o liga/desliga é um ajuste de
+  sessão (`sitio.show_notes`), então um `.igz` não o religa. Começa no canto
+  superior esquerdo e mantém esse canto quando a viewport é redimensionada.
 - **Radiação / Sombras** — a escala de cores do mapa de radiação ou de
-  sombras exibido no momento (ativada na seção 11). Só aparece quando há
-  um mapa visível **e** a caixa correspondente marcada.
+  sombras exibido no momento, ligada por **Mostrar painel flutuante da escala
+  (radiação / sombras)** na seção 11. Só aparece quando há um mapa visível
+  **e** essa caixa está marcada, e começa no canto superior direito.
 
-Ambos podem ser **arrastados com o mouse** para qualquer canto da vista. O
-estado ligado/desligado é salvo no `.igz`, mas a posição na tela é um ajuste
-de sessão. Ao exportar a vista em PNG, os dois painéis aparecem na imagem
-na posição em que estiverem.
+Os dois podem ser **arrastados com o mouse** para qualquer ponto da vista. A
+posição na tela é um ajuste de sessão, não um valor do documento: o que o
+`.igz` guarda é o título do painel de informação (`view.notes_title`), o canto
+usado na exportação (`view.notes_corner`) e a caixa da escala (`rad.legend`).
+
+**Exportação PNG.** `Overlay.draw(..., export=True)` desenha as duas caixas
+por conta própria, então a imagem exportada sempre as leva: o painel de
+informação no canto escolhido em **Posição** da seção 12 e a escala de cores
+no canto superior direito (deslocada para baixo ou para o lado do painel de
+informação se houver sobreposição), seja qual for a posição deles na tela.
 
 ## Barra de ferramentas
 
 Uma barra horizontal unificada (`Análise de Sítio`) é criada em `setup()`.
-Ela é `Movable` e `Floatable`, tem um `objectName` distinto (para o host
-salvar/restaurar a posição), e pode ser ocultada pelo menu nativo **Ver ▸
-Barras de ferramentas**.
+Ela é `Movable` e `Floatable`, tem um `objectName` distinto
+(`analisis_sitio_toolbar`: o host pode salvar/restaurar a posição, e um novo
+`setup()` substitui a barra em vez de acrescentar outra), e pode ser ocultada
+pelo menu nativo **Ver ▸ Barras de ferramentas**.
 
-Cada botão usa um **ícone SVG de `icons/`** — o mesmo arquivo para o tema
-escuro (`<nome>.svg`, traço claro) e para o tema claro (`<nome>_light.svg`,
-traço escuro). O carregador é `tools/icons.py`; se um SVG faltar, o botão
-cai em um glifo Unicode para nada quebrar.
+Cada botão usa **um único arquivo SVG de `icons/`** — não existem variantes
+`_light`. Os arquivos trazem dois tokens, `currentColor` para os traços e
+`__ACCENT__` para o preenchimento de destaque, e `tools/icons.py` os substitui
+no texto do SVG pela cor de linha do IngeTrazo (`views.theme.icon_ink()`,
+Preferências ▸ **Cor da linha dos ícones**) e pela cor de destaque
+(`views.theme.accent_color()`, Preferências ▸ Geral ▸ **Cor de destaque**)
+antes de montar o `QSvgRenderer`; os renderizadores são cacheados por
+`(arquivo, ink, accent)`, então uma troca de tema ou de destaque é só outro
+renderizador. Os ícones chegam ao Qt como um `QIconEngine`: seguem a razão de
+pixels do dispositivo (nítidos a 125 / 150 / 200 %) e o tamanho de ícone de
+barra do host (`views.icons.toolbar_icon_px()` — 20 / 24 / 32 / 40 px,
+Preferências ▸ Geral ▸ **Ícones da barra de ferramentas**). Uma troca de
+paleta, estilo ou tamanho de ícone repinta os botões (`refresh_icons()`). Se
+faltar um SVG, o botão cai em um glifo Unicode para nada quebrar. Alguns
+arquivos mantêm cores próprias (`epw.svg`, `wind.svg`).
 
 Os botões estão agrupados exatamente na mesma ordem das seções do painel
 (1 a 12), com um separador antes do botão de ligar/desligar o painel no
@@ -421,25 +496,25 @@ final.
 
 | Seção | Ícone | Tooltip | Ação | Atalho |
 |---|---|---|---|---|
-| 1  | <img src="IngeAnalisys/icons/epw_light.svg" width="22">        | Abrir EPW…                       | `panel._on_open_epw()`            | `Shift+Y`     |
-| 2  | <img src="IngeAnalisys/icons/pin_light.svg" width="22">        | Escolher localização no mapa…    | `panel._on_pick_map()`            | `Shift+K`     |
-| 3  | <img src="IngeAnalisys/icons/north_light.svg" width="22">      | Definir norte da aresta          | `panel._on_pick_north_edge()`     | `Shift+C`     |
-| 4  | <img src="IngeAnalisys/icons/eye_light.svg" width="22">        | Mostrar / ocultar a análise      | `act.toggle_analysis(sitio)`      | `Shift+H`     |
-| 4  | <img src="IngeAnalisys/icons/play_light.svg" width="22">       | Animar a trajetória solar        | `panel._on_anim()`                | `Shift+Space` |
-| 5  | <img src="IngeAnalisys/icons/wind_light.svg" width="22">       | Aplicar ventos dominantes (EPW)  | `panel._on_dominant()`            | `Shift+W`     |
-| 6  | <img src="IngeAnalisys/icons/chart_light.svg" width="22">      | Salvar gráficos do clima (PNG)…  | `panel._on_save_charts()`         | `Shift+G`     |
-| 7  | <img src="IngeAnalisys/icons/basemap_light.svg" width="22">    | Baixar mapa base                 | `panel._on_basemap()`             | `Shift+B`     |
-| 7  | <img src="IngeAnalisys/icons/osm_light.svg" width="22">        | Carregar edificações do OSM      | `panel._on_osm()`                 | `Shift+O`     |
-| 7  | <img src="IngeAnalisys/icons/osm_off_light.svg" width="22">    | Remover contexto OSM             | `act.set_context(sitio, None, …)` | `Shift+Delete`|
-| 8  | <img src="IngeAnalisys/icons/mass_light.svg" width="22">       | Massa a partir das faces         | `panel._make_masses("mass")`      | `Shift+M`     |
-| 8  | <img src="IngeAnalisys/icons/lot_light.svg" width="22">        | Lote a partir das faces          | `panel._make_masses("lot")`       | `Shift+L`     |
-| 9  | <img src="IngeAnalisys/icons/star_light.svg" width="22">       | Anotar com o ícone selecionado   | `panel._place_pin(True)`          | `Shift+A`     |
-| 10 | <img src="IngeAnalisys/icons/view_top_light.svg" width="22">   | Vista em planta                  | `panel.set_view("top")`           | `Shift+5`     |
-| 10 | <img src="IngeAnalisys/icons/fit_light.svg" width="22">        | Enquadrar o sítio                | `panel.set_view("fit")`           | `Shift+0`     |
-| 11 | <img src="IngeAnalisys/icons/sun_light.svg" width="22">        | Calcular radiação                | `panel._on_rad()`                 | `Shift+R`     |
-| 12 | <img src="IngeAnalisys/icons/export_light.svg" width="22">     | Exportar PNG…                    | `panel._on_png()`                 | `Shift+E`     |
-| 12 | <img src="IngeAnalisys/icons/info_light.svg" width="22">       | Mostrar / ocultar painel de informação | `panel._on_notes(checked)`  | `Shift+I`     |
-| —  | <img src="IngeAnalisys/icons/panel_light.svg" width="22">      | Mostrar / ocultar o painel de análise | `app.show_panel(dock)` / `dock.hide()` | `Shift+P` |
+| 1  | <img src="IngeAnalisys/icons/epw.svg" width="22">        | Abrir EPW…                       | `panel._on_open_epw()`            | `Shift+Y`     |
+| 2  | <img src="IngeAnalisys/icons/pin.svg" width="22">        | Escolher localização no mapa…    | `panel._on_pick_map()`            | `Shift+K`     |
+| 3  | <img src="IngeAnalisys/icons/north.svg" width="22">      | Definir norte da aresta          | `panel._on_pick_north_edge()`     | `Shift+C`     |
+| 4  | <img src="IngeAnalisys/icons/eye.svg" width="22">        | Mostrar / ocultar a análise      | `act.toggle_analysis(sitio)`      | `Shift+H`     |
+| 4  | <img src="IngeAnalisys/icons/play.svg" width="22">       | Animar a trajetória solar        | `panel._on_anim()`                | `Shift+Space` |
+| 5  | <img src="IngeAnalisys/icons/wind.svg" width="22">       | Aplicar ventos dominantes (EPW)  | `panel._on_dominant()`            | `Shift+W`     |
+| 6  | <img src="IngeAnalisys/icons/chart.svg" width="22">      | Salvar gráficos do clima (PNG)…  | `panel._on_save_charts()`         | `Shift+G`     |
+| 7  | <img src="IngeAnalisys/icons/basemap.svg" width="22">    | Baixar mapa base                 | `panel._on_basemap()`             | `Shift+B`     |
+| 7  | <img src="IngeAnalisys/icons/osm.svg" width="22">        | Carregar edificações do OSM      | `panel._on_osm()`                 | `Shift+O`     |
+| 7  | <img src="IngeAnalisys/icons/osm_off.svg" width="22">    | Remover contexto OSM             | `act.set_context(sitio, None, …)` | `Shift+Delete`|
+| 8  | <img src="IngeAnalisys/icons/mass.svg" width="22">       | Massa a partir das faces         | `panel._make_masses("mass")`      | `Shift+M`     |
+| 8  | <img src="IngeAnalisys/icons/lot.svg" width="22">        | Lote a partir das faces          | `panel._make_masses("lot")`       | `Shift+L`     |
+| 9  | <img src="IngeAnalisys/icons/star.svg" width="22">       | Anotar com o ícone selecionado   | `panel._place_pin(True)`          | `Shift+A`     |
+| 10 | <img src="IngeAnalisys/icons/view_top.svg" width="22">   | Vista em planta                  | `panel.set_view("top")`           | `Shift+5`     |
+| 10 | <img src="IngeAnalisys/icons/fit.svg" width="22">        | Enquadrar o sítio                | `panel.set_view("fit")`           | `Shift+0`     |
+| 11 | <img src="IngeAnalisys/icons/sun.svg" width="22">        | Calcular radiação                | `panel._on_rad()`                 | `Shift+R`     |
+| 12 | <img src="IngeAnalisys/icons/export.svg" width="22">     | Exportar PNG…                    | `panel._on_png()`                 | `Shift+E`     |
+| 12 | <img src="IngeAnalisys/icons/info.svg" width="22">       | Mostrar / ocultar painel de informação | `panel._on_notes(checked)`  | `Shift+I`     |
+| —  | <img src="IngeAnalisys/icons/panel.svg" width="22">      | Mostrar / ocultar o painel de análise | `app.show_panel(dock)` / `dock.hide()` | `Shift+P` |
 
 
 `👁`, `▶`, `🎛` e `⚙` são **checkable** e ficam em sincronia com o
@@ -449,31 +524,21 @@ visibilidade do dock. A sincronização é feita em `panel.refresh()`, então
 qualquer caminho que atualiza o painel (mudança no documento, interação do
 usuário, ação de menu) também atualiza a barra.
 
-### Variantes dos ícones (tema escuro / claro)
-
-O `tools/icons.py` escolhe a variante certa automaticamente pela paleta da
-janela:
-
-- **Tema escuro** (`QPalette.Window` com luminosidade < 128):
-  `icons/<nome>.svg` (traço claro, branco).
-- **Tema claro** (luminosidade ≥ 128): `icons/<nome>_light.svg`
-  (traço escuro, preto); se o arquivo `_light` faltar, o base é usado.
-
-A tabela Markdown acima referencia a variante **`_light`** porque a
-maioria dos visualizadores de Markdown usa fundo claro. Em um leitor
-escuro, troque `_light` pelo nome base.
-
 ### Personalizar a barra
 
 - **Adicionar uma ação**: em `tools/toolbar.py`, acrescente uma chamada
-  `_add(...)` em `build()` e coloque o SVG em `icons/`. Os botões devem
-  chamar `panel.*` ou `actions.*` — nunca conter lógica de negócio.
-  Tooltips novos precisam passar por `tr()` e ser adicionados a **todos**
-  os catálogos em `i18n/`.
+  `_add(...)` em `build()` e coloque o SVG em `icons/`. A chamada recebe o
+  glifo Unicode de reserva, o nome do SVG, o tooltip (traduzido por `tr()`),
+  o slot, o atalho e os sinalizadores `checkable` / `checked`. Os botões devem
+  chamar `panel.*` ou `actions.*` — nunca conter lógica de negócio. Tooltips
+  novos precisam ser adicionados a **todos** os catálogos em `i18n/`.
 - **Remover um botão**: apague a chamada `_add(...)` correspondente.
 - **Persistir estado**: a barra tem `objectName`; se o host chamar
   `QMainWindow.saveState()/restoreState()`, a posição (e visibilidade) é
   restaurada ao reiniciar.
+- **Recarregar**: `register()` procura na janela uma barra com o mesmo
+  `objectName` e a remove antes de montar a nova, então rodar `setup()` de
+  novo não deixa duas barras para trás.
 
 ## Onde os diálogos começam
 
@@ -484,21 +549,40 @@ começam em pastas do usuário:
 - **Salvar gráficos (PNG)…** → pasta **Documentos**, com nome sugerido
   `climate.png`.
 - **Exportar imagem (PNG)…** → pasta **Documentos**, com nome sugerido
-  `<nome_do_sítio>_analysis.png` (ou `site_analysis.png`).
+  `<nome_do_sítio>_analysis.png` (o que não for letra ou dígito vira `_`), ou
+  `site_analysis.png` quando o sítio não tem nome.
 
 Você pode navegar para outra pasta dentro do diálogo normalmente.
 
 ## Dados no documento
 
-`plugin_data["analisis_sitio"]` (anotações e ventos, com desfazer),
-`analisis_sitio.view` (ajustes de visualização), `analisis_sitio.climate`
-(EPW compacto), `analisis_sitio.context` (edificações OSM). Massas:
-`group.ext["analisis_sitio"]`.
+`<chave>` é o nome da pasta em que a extensão está instalada (`IngeAnalisys`
+à mão, `ingeanalisys` pelo catálogo) — é o que o IngeTrazo devolve em
+`app.key`. Sob essa chave o documento guarda:
 
-Documentos antigos que ainda usam os nomes anteriores de chave
-(`.vista` / `.clima` / `.contexto`) e os nomes anteriores de camada em
-espanhol/português são migrados de forma transparente na primeira gravação
-(ver `tools/data._LEGACY_KEYS` e `tools/i18n.migrate_layers`).
+| Valor | Onde |
+|---|---|
+| Anotações e ventos, com desfazer | `plugin_data[<chave>]` (`app.set_document_data`) |
+| Ajustes de visualização | `plugin_data[<chave>.view]` |
+| O EPW compacto (`≈ 400 kB`) | `plugin_data[<chave>.climate]` |
+| As edificações do OpenStreetMap | `plugin_data[<chave>.context]` |
+| Parâmetros de uma massa, um lote, um grupo de mapa ou o grupo de contexto | `group.ext[<chave>]` |
+
+Documentos antigos que ainda usam os nomes anteriores de valor
+(`.vista` / `.clima` / `.contexto`) continuam abrindo: eles são lidos
+(`tools/data.py`, `_LEGACY_KEYS`) e gravados de volta com os nomes atuais. As
+camadas são criadas com os nomes canônicos em inglês — `Masses`, `Lots`,
+`OSM Context`, `Solar Radiation` — e exibidas traduzidas
+(`tools/i18n.translate_layer()`), então o documento é neutro de idioma; os
+nomes em espanhol/português dos documentos antigos (`Masas`, `Lotes`,
+`Contexto OSM`, `Radiación solar`) são renomeados no `setup()` por
+`tools/i18n.migrate_layers()`.
+
+O *outro* nome de pasta não é reserva: os valores são lidos sob a pasta em que
+a extensão está instalada, então um projeto salvo quando a pasta se chamava
+`IngeAnalisys` é lido por uma instalação com esse nome, e um salvo por
+`plugins/ingeanalisys/` (do catálogo) por essa outra (veja o
+[`CHANGELOG.md`](CHANGELOG.md), 1.9.1).
 
 ## Diferenças em relação ao app web
 
@@ -523,6 +607,12 @@ espanhol/português são migrados de forma transparente na primeira gravação
   sistema. Se um glifo não existir, é desenhado um ponto colorido.
 - Alguns atalhos podem colidir com outras extensões ou com o host. Todos
   os atalhos ficam em `tools/toolbar.py` e podem ser alterados livremente.
+- Quatro mensagens de status da seção 3 (os botões de «norte pela aresta
+  selecionada» e o tooltip deles) ainda estão escritas direto em português em
+  `tools/panel.py` e não têm entrada nos catálogos, então aparecem iguais em
+  qualquer idioma.
+- Alguns arquivos de ícone mantêm cores fixas (`epw.svg`, `wind.svg`) em vez
+  de seguir a cor de linha e o destaque do tema.
 
 ## Estrutura dos arquivos
 
@@ -542,7 +632,9 @@ IngeAnalisys/
     geometry.py        prismas, massas, contexto; nomes canônicos de camada
     i18n.py            tr(), set_language(), translate_layer(), migrate_layers()
                        (catálogos ficam em <pacote>/i18n/, um nível acima)
-    icons.py           carregador de SVG theme-aware (dark / light)
+    icons.py           carregador de SVG que segue o tema: currentColor e
+                       __ACCENT__ são trocados pelo ink e pelo destaque do
+                       host, num QIconEngine que segue a razão de pixels
                        (SVGs ficam em <pacote>/icons/, um nível acima)
     osm.py             download Overpass em thread de fundo
     panel.py           a aba lateral (seções 1–12)
@@ -551,6 +643,7 @@ IngeAnalisys/
     solar.py           trajetórias, analemas, banda, nascer/pôr do sol
     toolbar.py         barra unificada (19 botões)
   i18n/
+    en.json            inglês — um objeto vazio ({}): as chaves são as strings
     pt-BR.json         português (Brasil)
     es.json            espanhol
     de.json            alemão
@@ -559,26 +652,12 @@ IngeAnalisys/
     zh-CN.json         chinês simplificado
     ru.json            russo
     ja.json            japonês
-  icons/
-    epw.svg             epw_light.svg
-    pin.svg             pin_light.svg
-    north.svg           north_light.svg
-    eye.svg             eye_light.svg
-    play.svg            play_light.svg
-    wind.svg            wind_light.svg
-    chart.svg           chart_light.svg
-    basemap.svg         basemap_light.svg
-    osm.svg             osm_light.svg
-    osm_off.svg         osm_off_light.svg
-    mass.svg            mass_light.svg
-    lot.svg             lot_light.svg
-    star.svg            star_light.svg
-    view_top.svg        view_top_light.svg
-    fit.svg             fit_light.svg
-    sun.svg             sun_light.svg
-    export.svg          export_light.svg
-    info.svg            info_light.svg
-    panel.svg           panel_light.svg
+  icons/               um SVG por ação, sem variantes _light: os traços usam
+                       currentColor e o preenchimento __ACCENT__, trocados em
+                       tempo de execução pelo ink e pelo destaque do tema
+    basemap.svg  chart.svg  epw.svg  export.svg  eye.svg  fit.svg  info.svg
+    lot.svg  mass.svg  north.svg  osm.svg  osm_off.svg  panel.svg  pin.svg
+    play.svg  star.svg  sun.svg  sun_center.svg  view_top.svg  wind.svg
 catalog/
   ingeanalisys.toml    a ficha para copiar no ingetrazo-extensions
 scripts/
@@ -586,7 +665,8 @@ scripts/
   check_plugin.py      importa o plugin como o IngeTrazo; confere a ficha
   make_screenshot.py   screenshots/ingeanalisys.jpg para o catálogo (<600 KB)
 dist/
-  IngeAnalisys.zip     o arquivo que o catálogo baixa (versionado de propósito)
+  IngeAnalisys.zip     o arquivo que o catálogo baixa — gerado por build_zip.py
+                       e versionado de propósito (é o que a tag aponta)
 ```
 
 ## Testes
@@ -602,13 +682,14 @@ python scripts/check_plugin.py                # tudo
 python scripts/check_plugin.py --no-import    # sem Qt ou numpy
 ```
 
-Ele também confere a ficha do catálogo, o ZIP (uma pasta, `__init__.py`
-dentro, abaixo de 5 MB, hash igual ao da ficha) e a imagem, e exercita as
-chaves de dados de uma instalação antiga. Um import quebrado mostra o módulo
-e a exceção em vez de desaparecer no menu de Extensões.
-
-A barra também é exercitada pela suíte (registra sem erro e sua função
-`refresh()` não depende de uma viewport visível).
+Ele também confere a ficha do catálogo contra as regras do
+`ingetrazo-extensions` (copiadas para o script), se `__version__` e a ficha
+têm a mesma versão, o ZIP do pacote (`dist/IngeAnalisys.zip` — uma pasta com
+`__init__.py`, sem `__pycache__`, abaixo de 5 MB, SHA-256 igual ao da ficha;
+gere-o antes com `python scripts/build_zip.py`), a imagem (abaixo de 600 KB) e
+a `LICENSE`, e exercita os valores de documento de uma instalação antiga
+(`.vista` / `.clima` / `.contexto`). Um import quebrado mostra o módulo e a
+exceção em vez de desaparecer no menu de Extensões.
 
 ## Solução de problemas
 
@@ -653,6 +734,13 @@ A barra também é exercitada pela suíte (registra sem erro e sua função
   `icons/` a partir daí. Sem os SVGs, os botões caem em glifos Unicode —
   a barra continua funcionando, mas com os ícones errados.
 
+- **Ícones na cor errada**: os traços seguem Preferências ▸ **Cor da linha dos
+  ícones** (Automática acompanha o tema Claro/Escuro) e o preenchimento de
+  destaque segue **Cor de destaque**, ambos lidos de `views.theme`; se o host
+  não os expuser, valem as reservas (cinza escuro e laranja do IngeTrazo). Os
+  arquivos SVG não são editados — `currentColor` e `__ACCENT__` são trocados na
+  hora de desenhar, então uma troca de tema repinta a barra.
+
 - **Atalhos não disparam**: outra extensão ou o host pode ter o mesmo
   `Shift+…`. Troque o atalho em `tools/toolbar.py` (procure por
   `shortcut="Shift+...`).
@@ -665,7 +753,7 @@ A barra também é exercitada pela suíte (registra sem erro e sua função
 
 - **Mapa de radiação/sombras não aparece**: verifique o seletor **Resultado
   na vista** na seção 11 (só um mapa é mostrado por vez) e confirme que a
-  camada `Radiação Solar` está visível.
+  camada `Solar Radiation` está visível.
 
 - **Download OSM falha**: o Overpass limita uso pesado. Aguarde um minuto ou
   reduza o raio na seção 7.
@@ -674,4 +762,4 @@ A barra também é exercitada pela suíte (registra sem erro e sua função
 
 GPL-3.0-or-later, como o IngeTrazo. Dados de edificações de contexto
 © colaboradores do OpenStreetMap.
-```
+

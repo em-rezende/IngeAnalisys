@@ -570,9 +570,11 @@ Calcula por quanto tempo uma superfície fica na sombra.
 Sempre que um cálculo termina, um painel aparece sobre a tela mostrando a
 legenda de cores (de quanto a quanto vai a escala).
 
-- Você pode alterar as cores (Ecotect, Cinzas, Térmica) e a escala **no
-  próprio painel**.
-- O painel pode ser **arrastado** para qualquer canto da tela.
+- As cores (Ecotect, Cinzas, Térmica) e a escala (**Automática** ou
+  **Mínimo / Máximo**) são escolhidas na **seção 11**; o painel flutuante só
+  mostra a legenda, e pode ser ligado/desligado na caixa **Mostrar painel
+  flutuante da escala (radiação / sombras)**.
+- O painel pode ser **arrastado** para qualquer ponto da tela.
 - Você pode remover o resultado a qualquer momento (é um passo de
   desfazer).
 
@@ -607,14 +609,16 @@ Transforma a tela 3D em uma imagem de alta qualidade para relatórios.
 - **O que vai na imagem**: tudo o que você está vendo na tela (modelo
   3D, sombras do IngeTrazo) **+** tudo o que o plugin desenhou por cima
   (diagrama solar, bússola, pins, mapa de radiação, escala de cores).
-  Os dois painéis flutuantes também aparecem, na posição em que
-  estiverem.
+  Os dois painéis flutuantes também são desenhados na imagem (veja
+  [Painéis flutuantes arrastáveis](#painéis-flutuantes-arrastáveis)).
 - **Painel de informações**:
   - **Título do painel**: nome que aparece no cartão.
-  - **Posição**: canto superior/inferior, esquerda/direita.
-  - **Mostrar painel flutuante…**: desenha um quadro escuro no canto da
-    imagem listando data, hora, localização, dados do sol e do clima
-    naquele momento. Útil para compor pranchas sem digitar legendas.
+  - **Posição**: canto escolhido **para a imagem exportada** (na tela os
+    painéis são arrastados com o mouse).
+  - **Mostrar painel flutuante…**: desenha um quadro escuro listando data,
+    hora, localização, dados do sol e do clima naquele momento. Útil para
+    compor pranchas sem digitar legendas. Vem **desligado ao iniciar** (é
+    ajuste de sessão, não vai para o `.igz`).
 
 ### Exemplo de uso
 
@@ -659,16 +663,21 @@ do IngeTrazo está em foco. Podem ser alterados em `tools/toolbar.py`.
 
 ## Painéis flutuantes arrastáveis
 
-O plugin desenha **dois painéis flutuantes** sobre a vista 3D, ambos
-podendo ser **arrastados com o mouse** para qualquer canto da tela:
+O plugin mostra **duas caixas arrastáveis** sobre a vista 3D (`FloatingBox`
+em `tools/drawing.py`), ambas podendo ser **arrastadas com o mouse** para
+qualquer ponto da tela:
 
-- **Análise de Sítio** — ativado na seção 12. Mostra sítio, data, hora,
-  sol, clima na hora atual, uma legenda viva do que está visível e a
-  média climática do período de análise.
+- **Análise de Sítio** — ativado na seção 12 (ou `Shift+I`). Mostra sítio,
+  data, hora, sol, clima na hora atual, uma legenda viva do que está visível
+  e a média climática do período de análise. Vem **oculto ao iniciar** e é
+  ajuste de sessão: um `.igz` não o religa ao abrir.
 - **Radiação / Sombras** — ativado na seção 11. Só aparece quando há um
   mapa visível **e** a caixa correspondente marcada.
 
-Ambos saem na **imagem exportada**, na posição em que estiverem.
+A posição na tela é ajuste de sessão (não vai para o `.igz`). Na **imagem
+exportada**, as duas caixas são redesenhadas: o painel de informação no canto
+escolhido em **Posição** da seção 12 e a escala de cores no canto superior
+direito (deslocada se houver sobreposição).
 
 ---
 
@@ -687,5 +696,26 @@ Você pode navegar para outra pasta dentro do diálogo normalmente.
 
 ---
 
+## Créditos e licença
+
+Este é um **fork**, e o crédito do trabalho não é do fork:
+
+| Camada | Autor |
+|---|---|
+| O plugin `analisis_sitio` original do IngeTrazo — método e primeira implementação (clima EPW, diagrama solar, sombras, ventos, contexto OSM, massas e lotes, radiação, anotações, PNG) — e o app web *Análisis de Sitio 3D* de onde vem | **ainda não identificado** — ver [`CREDITS.md`](CREDITS.md) |
+| Internacionalização do plugin original (pt-BR, es, en, fr) e o repositório de onde saiu o fork | **jufegofoto-cell** — <https://github.com/jufegofoto-cell/IngeAnalisys> |
+| Este fork (1.9.2) | Ezequiel M. Rezende — <https://github.com/em-rezende> |
+
+Em 2026-11, na
+[issue #2](https://github.com/jufegofoto-cell/IngeAnalisys/issues/2), a conta
+jufegofoto-cell declarou que o trabalho de base «foi criado por outra pessoa» e
+que a sua contribuição foi só a internacionalização. Até que o autor original
+seja confirmado, o crédito fica como «autor original do plugin `analisis_sitio`
+(IngeTrazo)».
+
+Licença: GPL-3.0-or-later, como o IngeTrazo. Dados de edificações de contexto
+© colaboradores do OpenStreetMap.
+
+---
+
 *Fim do manual.*
-```

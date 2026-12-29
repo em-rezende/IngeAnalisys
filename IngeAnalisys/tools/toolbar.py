@@ -4,21 +4,20 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import QSizePolicy, QToolBar, QWidget
+from PySide6.QtWidgets import QSizePolicy, QToolBar
 
 from . import actions as act
 from .i18n import tr
-from .icons import icon as svg_icon
+from .icons import apply_icon_size, load_icon
 
 TOOLBAR_NAME = "analisis_sitio_toolbar"
-ICON_PX = 22
 
 
 def _add(tb, glyph, svg_name, tooltip, slot, *, shortcut=None,
          checkable=False, checked=False):
-    ic = svg_icon(svg_name, tb.window())
+    ic = load_icon(svg_name, tb.window())
     if not ic.isNull():
         a = QAction(ic, "", tb)
     else:
@@ -35,16 +34,97 @@ def _add(tb, glyph, svg_name, tooltip, slot, *, shortcut=None,
     if slot is not None:
         a.triggered.connect(slot)
     tb.addAction(a)
+    themed = getattr(tb, "_themed_actions", None)
+    if themed is not None:
+        themed.append((a, svg_name))
     return a
+
+
+def refresh_icons(tb) -> None:
+    """Recria os ícones com o ink/accent atuais e repinta a barra.
+
+    Chamado quando o tema (Light/Dark), a **Icon line colour** ou a **Accent
+    colour** mudam: o ``QIcon`` novo tem outra ``key()``, então o Qt não devolve
+    o pixmap antigo do cache.
+    """
+    if tb is None:
+        return
+    try:
+        for action, svg_name in getattr(tb, "_themed_actions", ()):
+            ic = load_icon(svg_name, tb.window())
+            if not ic.isNull():
+                action.setIcon(ic)
+        tb.update()
+    except Exception:                                  # noqa: BLE001
+        pass
+
+
+class _ThemeRepainter(QObject):
+    """Repinta os ícones quando a paleta/estilo do host muda.
+
+    O filtro é filho da própria barra, então morre com ela: um ``setup()``
+    repetido não deixa filtros duplicados.
+    """
+
+    _EVENTS = (QEvent.PaletteChange, QEvent.ApplicationPaletteChange,
+               QEvent.StyleChange)
+
+    def __init__(self, toolbar) -> None:
+        super().__init__(toolbar)
+        self._toolbar = toolbar
+
+    def eventFilter(self, obj, event):                 # noqa: N802
+        if event.type() in self._EVENTS:
+            refresh_icons(self._toolbar)
+        return False
+
+
+def _watch_icon_size(app, tb) -> None:
+    """Segue Preferences ▸ General ▸ Toolbar icons em tempo de execução.
+
+    Reconecta sem acumular: o slot antigo (de uma barra já destruída) é
+    desconectado antes. ``iconSizeChanged`` pode não existir num host antigo —
+    daí o ``try``.
+    """
+    win = getattr(app, "window", None)
+    if win is None:
+        return
+
+    def _sync_toolbar_icon_size(*_a, **_k) -> None:
+        apply_icon_size(tb)
+
+    old = getattr(win, "_ingeanalisys_icon_size_slot", None)
+    if old is not None:
+        try:
+            win.iconSizeChanged.disconnect(old)
+        except Exception:                              # noqa: BLE001
+            pass
+    try:
+        win.iconSizeChanged.connect(_sync_toolbar_icon_size)
+        win._ingeanalisys_icon_size_slot = _sync_toolbar_icon_size
+    except Exception:                                  # noqa: BLE001
+        pass
+
 
 def build(app, sitio, panel, dock):
     tb = QToolBar(tr("Site Analysis"), app.window)
     tb.setObjectName(TOOLBAR_NAME)
     tb.setToolButtonStyle(Qt.ToolButtonIconOnly)
-    tb.setIconSize(QSize(ICON_PX, ICON_PX))
+
+    # Tamanho oficial do IngeTrazo (Preferences ▸ General ▸ Toolbar icons:
+    # Small 20 px — padrão —, Normal 24 px, Large 32 px, Extra large 40 px),
+    # lido via views.icons.toolbar_icon_px().
+    apply_icon_size(tb)
+    _watch_icon_size(app, tb)
+
     tb.setMovable(True)
     tb.setFloatable(True)
     tb.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+
+    # (action, svg) para recriar os ícones quando o tema mudar.
+    tb._themed_actions = []                            # noqa: SLF001 — intentional
+    tb._theme_repainter = _ThemeRepainter(tb)          # noqa: SLF001 — intentional
+    tb.installEventFilter(tb._theme_repainter)
 
     # Section 1 · EPW
     _add(tb, "☁", "epw", "Open EPW…",

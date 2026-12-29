@@ -20,14 +20,20 @@
 id = "ingeanalisys"
 version = "1.9.2"
 
-# AUTORIA: a extensão é de jufegofoto-cell (ver CREDITS.md). Este campo é o
-# que aparece como autor no catálogo; o mantenedor das modificações é
-# @em-rezende, citado em [description].
-# Efeito colateral: o robô do catálogo publica sozinho as versões novas
-# enviadas pela conta que está em author_url. Com a conta do autor original,
-# cada versão nova deste fork passa por um mantenedor (mais lento, mais seguro).
-author = "jufegofoto-cell"
-author_url = "https://github.com/jufegofoto-cell"
+# AUTORIA (ver CREDITS.md): o plugin original «analisis_sitio» não tem autor
+# identificado — jufegofoto-cell (https://github.com/jufegofoto-cell) declarou
+# na issue #2 do seu repositório que o trabalho de base «foi criado por outra
+# pessoa» e que a sua contribuição foi só a internacionalização (foi essa conta
+# que registrou o plugin no catálogo oficial, extensions/analisis_sitio.toml,
+# author = "Jufego").
+# Esta ficha é a do fork (id próprio, repository e download em @em-rezende),
+# então author/author_url apontam para quem publica este fork. A cadeia de
+# crédito completa vai em [description] e em CREDITS.md, e não neste campo.
+# O robô do catálogo publica sozinho as versões novas enviadas pela conta que
+# está em author_url (quando só a ficha e a captura mudam e a verificação passa
+# limpa) — por isso author_url = em-rezende.
+author = "em-rezende"
+author_url = "https://github.com/em-rezende"
 
 # SPDX name of a free licence (LICENSE at the repository root).
 license = "GPL-3.0-or-later"
@@ -40,7 +46,7 @@ repository = "https://github.com/em-rezende/IngeAnalisys"
 # IngeAnalisys folder (one folder with an __init__.py inside).
 download = "https://raw.githubusercontent.com/em-rezende/IngeAnalisys/v1.9.2/dist/IngeAnalisys.zip"
 # certutil -hashfile dist\IngeAnalisys.zip SHA256   (Linux/macOS: sha256sum)
-sha256 = "e631bfdd788ca347e89bcf6e9128de5d6b4237df4b9c25b389b9472b6111551e"
+sha256 = "ae9ae67ea69199602b8660811123043a3cecba6a1c56622fc921761bc007f8c7"
 
 # The IngeTrazo version it was tested with.
 ingetrazo = "0.6.1"
@@ -67,6 +73,6 @@ pt = "Sol 3D, sombras reais, vento, clima EPW, radiação solar, contexto do Ope
 # Optional, up to 2000 characters per language; the page shows it on the
 # extension's own page. Here: authorship, which is the point of this entry.
 [description]
-es = """Extensión original de jufegofoto-cell (https://github.com/jufegofoto-cell/IngeAnalisys), que convirtió la app web «Análisis de Sitio 3D» en una extensión de IngeTrazo. Esta versión (1.9.2) es un fork mantenido por @em-rezende, con su autoría y su crédito intactos: añade internacionalización a nueve idiomas (pt-BR, es, en, de, it, fr, zh-CN, ru, ja), reorganiza el código en carpetas (tools/, i18n/, icons/), reúne todo en una barra de herramientas de 19 botones con iconos SVG, añade paneles flotantes arrastrables (información y escala del mapa) y corrige atajos de teclado y la carga de diálogos. Los .igz hechos con la versión original se abren igual, porque se siguen leyendo sus claves. Licencia GPL-3.0-or-later. Detalles del crédito y de cada cambio: CREDITS.md en el repositorio."""
-en = """Original extension by jufegofoto-cell (https://github.com/jufegofoto-cell/IngeAnalisys), who turned the «Análisis de Sitio 3D» web app into an IngeTrazo extension. This version (1.9.2) is a fork maintained by @em-rezende, with the original authorship and credit kept intact: it adds nine language catalogs (pt-BR, es, en, de, it, fr, zh-CN, ru, ja), lays the code out in folders (tools/, i18n/, icons/), gathers every command in one 19-button toolbar with SVG icons, adds draggable floating panels (information, map scale) and fixes keyboard shortcuts and dialog loading. Projects made with the original version open the same way, because its data keys are still read. GPL-3.0-or-later. Credit and every change: CREDITS.md in the repository."""
-pt = """Extensão original de jufegofoto-cell (https://github.com/jufegofoto-cell/IngeAnalisys), que transformou o app web «Análisis de Sitio 3D» em extensão do IngeTrazo. Esta versão (1.9.2) é um fork mantido por @em-rezende, com a autoria e o crédito originais preservados: acrescenta internacionalização para nove idiomas (pt-BR, es, en, de, it, fr, zh-CN, ru, ja), organiza o código em pastas (tools/, i18n/, icons/), reúne tudo em uma barra de ferramentas de 19 botões com ícones SVG, acrescenta painéis flutuantes arrastáveis (informação e escala do mapa) e corrige atalhos de teclado e o carregamento de diálogos. Projetos feitos na versão original abrem igual, porque as chaves dela continuam sendo lidas. Licença GPL-3.0-or-later. Crédito e cada mudança: CREDITS.md no repositório."""
+es = """Plugin original «analisis_sitio» de IngeTrazo (clima EPW, diagrama solar 3D y sombras, viento, contexto de OpenStreetMap, masas y lotes, radiación y horas de sombra, anotaciones, exportación PNG): su autor todavía no está identificado; lo internacionalizó jufegofoto-cell (https://github.com/jufegofoto-cell/IngeAnalisys), la cuenta que lo registró en el catálogo. Esta versión (1.9.2) es un fork mantenido por @em-rezende: añade nueve catálogos de idioma (pt-BR, es, en, de, it, fr, zh-CN, ru, ja), reorganiza el código en carpetas (tools/, i18n/, icons/), reúne todo en una barra de herramientas de 19 botones con iconos SVG, añade paneles flotantes arrastrables (información y escala del mapa) y corrige atajos de teclado y la carga de diálogos. Los .igz hechos con la versión original se abren igual, porque los nombres antiguos de los datos se siguen leyendo. Licencia GPL-3.0-or-later. Cadena de crédito y cada cambio: CREDITS.md en el repositorio."""
+en = """Original IngeTrazo plugin «analisis_sitio» (EPW climate, 3D solar diagram and shadows, wind, OpenStreetMap context, masses and lots, radiation and shade hours, annotations, PNG export): its author has not been identified yet; it was internationalised by jufegofoto-cell (https://github.com/jufegofoto-cell/IngeAnalisys), the account that registered it in the catalog. This version (1.9.2) is a fork maintained by @em-rezende: it adds nine language catalogs (pt-BR, es, en, de, it, fr, zh-CN, ru, ja), lays the code out in folders (tools/, i18n/, icons/), gathers every command in one 19-button toolbar with SVG icons, adds draggable floating panels (information, map scale) and fixes keyboard shortcuts and dialog loading. Projects made with the original version open the same way, because the old data names are still read. GPL-3.0-or-later. Credit chain and every change: CREDITS.md in the repository."""
+pt = """Plugin original «analisis_sitio» do IngeTrazo (clima EPW, diagrama solar 3D e sombras, vento, contexto do OpenStreetMap, massas e lotes, radiação e horas de sombra, anotações, exportação PNG): o autor ainda não foi identificado; foi internacionalizado por jufegofoto-cell (https://github.com/jufegofoto-cell/IngeAnalisys), a conta que o registrou no catálogo. Esta versão (1.9.2) é um fork mantido por @em-rezende: acrescenta nove catálogos de idioma (pt-BR, es, en, de, it, fr, zh-CN, ru, ja), organiza o código em pastas (tools/, i18n/, icons/), reúne tudo em uma barra de ferramentas de 19 botões com ícones SVG, acrescenta painéis flutuantes arrastáveis (informação e escala do mapa) e corrige atalhos de teclado e o carregamento de diálogos. Projetos feitos na versão original abrem igual, porque os nomes antigos dos dados continuam sendo lidos. Licença GPL-3.0-or-later. Cadeia de crédito e cada mudança: CREDITS.md no repositório."""
